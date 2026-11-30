@@ -4,126 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>León Corazón</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
-  :root { --bg1:#fff4e0; --bg2:#ffd6a5; --text:#5a2e0e; --btn:#e2553f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg1:#2b1a10; --bg2:#4a2a14; --text:#ffe6c7; --btn:#ff6b52; }
-  }
-  * { box-sizing: border-box; }
+  /* Pantalla de juego retro: todo centrado en una columna, píxeles duros */
+  :root { --bg:#ffe7c2; --bg2:#ffc98a; --text:#4a230b; --btn:#e2453a; --btn2:#ff6f91; --shadow:#4a230b; --pix:"Press Start 2P", "Courier New", monospace; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#24140c; --bg2:#3d2210; --text:#ffe2b0; --btn:#ff5a47; --btn2:#ff7fa0; --shadow:#000; color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#24140c; --bg2:#3d2210; --text:#ffe2b0; --btn:#ff5a47; --btn2:#ff7fa0; --shadow:#000; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
   body {
-    margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2));
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text);
-    overflow:hidden; padding:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background: repeating-linear-gradient(0deg, var(--bg) 0 8px, var(--bg2) 8px 16px);
+    background-color: var(--bg);
+    color:var(--text); font-family:var(--pix); overflow:hidden; text-align:center;
+    padding-block:16px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
   }
-  h1 { margin:0 0 8px; font-size: clamp(1.4rem, 5vw, 2.2rem); }
-  #msg { height:1.6em; font-size:1.3rem; font-weight:700; opacity:0; transition:opacity .5s; }
-  body.love #msg { opacity:1; }
-  svg { width:min(320px, 80vw); height:auto; }
+  h1 { margin:0; font-size:clamp(1.2rem, 6vw, 2rem); letter-spacing:2px; text-shadow:3px 3px 0 var(--btn2); }
+  #wrap { animation: bob 1s steps(2) infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  canvas { display:block; width:min(288px, 72vw); height:auto; image-rendering:pixelated; }
+  #msg { min-height:2.6em; font-size:clamp(.7rem, 3.4vw, .95rem); line-height:1.6; max-width:30ch; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
   button {
-    margin-top:12px; font-size:1.2rem; font-weight:700; padding:14px 32px; border:0; border-radius:999px;
-    background:var(--btn); color:#fff; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.2);
-    transition: transform .1s;
+    font-family:var(--pix); font-size:clamp(.7rem, 3.4vw, .9rem); color:#fff; background:var(--btn);
+    border:0; padding:14px 18px; cursor:pointer;
+    box-shadow: 0 -4px 0 0 var(--shadow) inset, 4px 0 0 0 var(--shadow), -4px 0 0 0 var(--shadow), 0 4px 0 0 var(--shadow), 0 -4px 0 0 var(--shadow);
   }
-  button:active { transform: translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.2); }
-  #armsHeart, #bigHeart { opacity:0; transform-origin:150px 200px; transform: scale(.6); transition: opacity .35s, transform .45s cubic-bezier(.3,1.6,.5,1); }
-  #armsDown { transition: opacity .25s; }
-  body.love #armsHeart { opacity:1; transform:scale(1); }
-  body.love #armsDown { opacity:0; }
-  body.love #bigHeart { opacity:1; transform:scale(1); animation: beat 1s ease-in-out .5s infinite; }
-  @keyframes beat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-  #lion { animation: bob 2.5s ease-in-out infinite; transform-origin:150px 330px; }
-  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-  .eye-happy { display:none; }
-  body.love .eye-open { display:none; }
-  body.love .eye-happy { display:inline; }
-  .float {
-    position:fixed; bottom:-40px; font-size:28px; pointer-events:none;
-    animation: rise linear forwards;
-  }
-  @keyframes rise { to { transform: translateY(-110vh) rotate(25deg); opacity:0; } }
+  button:active { transform:translateY(3px); }
+  button:focus-visible { outline:4px dashed var(--text); outline-offset:6px; }
+  #yoMas { background:var(--btn2); animation: blink .6s steps(2) infinite; }
+  @keyframes blink { 50% { transform:scale(1.06); } }
+  .float { position:fixed; bottom:-40px; width:28px; image-rendering:pixelated; pointer-events:none; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translateY(-115vh); } }
+  @media (prefers-reduced-motion: reduce) { #wrap, #yoMas { animation:none; } }
 </style>
 </head>
 <body>
-  <h1>Simba</h1>
-  <svg viewBox="0 0 300 360" aria-label="Un cachorro de león">
-    <g id="lion">
-      <!-- corazón grande detrás -->
-      <path id="bigHeart" d="M150 105 C 120 60, 60 70, 62 125 C 64 170, 120 200, 150 225 C 180 200, 236 170, 238 125 C 240 70, 180 60, 150 105 Z" fill="#ff7a8a" opacity=".5"/>
-      <!-- brazos formando corazón -->
-      <g id="armsHeart" fill="none" stroke-linecap="round">
-        <path d="M108 255 C 40 205, 30 95, 80 55 C 110 32, 140 45, 148 78" stroke="#8a4a14" stroke-width="28"/>
-        <path d="M192 255 C 260 205, 270 95, 220 55 C 190 32, 160 45, 152 78" stroke="#8a4a14" stroke-width="28"/>
-        <path d="M108 255 C 40 205, 30 95, 80 55 C 110 32, 140 45, 148 78" stroke="#e8a64f" stroke-width="22"/>
-        <path d="M192 255 C 260 205, 270 95, 220 55 C 190 32, 160 45, 152 78" stroke="#e8a64f" stroke-width="22"/>
-        <circle cx="139" cy="80" r="14" fill="#f6c27a" stroke="#8a4a14" stroke-width="3"/>
-        <circle cx="161" cy="80" r="14" fill="#f6c27a" stroke="#8a4a14" stroke-width="3"/>
-      </g>
-      <!-- cuerpo -->
-      <ellipse cx="150" cy="292" rx="62" ry="55" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
-      <ellipse cx="150" cy="300" rx="34" ry="36" fill="#fbe3b8"/>
-      <!-- brazos abajo -->
-      <g id="armsDown" fill="none" stroke-linecap="round">
-        <path d="M100 262 C 88 285, 92 305, 106 318" stroke="#8a4a14" stroke-width="28"/>
-        <path d="M200 262 C 212 285, 208 305, 194 318" stroke="#8a4a14" stroke-width="28"/>
-        <path d="M100 262 C 88 285, 92 305, 106 318" stroke="#e8a64f" stroke-width="22"/>
-        <path d="M200 262 C 212 285, 208 305, 194 318" stroke="#e8a64f" stroke-width="22"/>
-      </g>
-      <!-- melena -->
-      <g fill="#b85c1e" stroke="#7a3a0e" stroke-width="3">
-        <circle cx="150" cy="190" r="74"/>
-      </g>
-      <g fill="#c96a26">
-        <circle cx="150" cy="118" r="20"/><circle cx="200" cy="138" r="20"/><circle cx="222" cy="190" r="20"/>
-        <circle cx="200" cy="242" r="20"/><circle cx="150" cy="262" r="20"/><circle cx="100" cy="242" r="20"/>
-        <circle cx="78" cy="190" r="20"/><circle cx="100" cy="138" r="20"/>
-      </g>
-      <!-- orejas -->
-      <circle cx="110" cy="142" r="16" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
-      <circle cx="190" cy="142" r="16" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
-      <circle cx="110" cy="142" r="8" fill="#f7b7a3"/>
-      <circle cx="190" cy="142" r="8" fill="#f7b7a3"/>
-      <!-- cara -->
-      <circle cx="150" cy="195" r="56" fill="#f2b866" stroke="#8a4a14" stroke-width="3"/>
-      <ellipse cx="120" cy="212" rx="11" ry="7" fill="#ff9a9a" opacity=".6"/>
-      <ellipse cx="180" cy="212" rx="11" ry="7" fill="#ff9a9a" opacity=".6"/>
-      <g class="eye-open">
-        <ellipse cx="130" cy="188" rx="8" ry="10" fill="#3a1c08"/>
-        <ellipse cx="170" cy="188" rx="8" ry="10" fill="#3a1c08"/>
-        <circle cx="133" cy="184" r="3" fill="#fff"/><circle cx="173" cy="184" r="3" fill="#fff"/>
-      </g>
-      <g class="eye-happy" fill="none" stroke="#3a1c08" stroke-width="4" stroke-linecap="round">
-        <path d="M121 190 Q130 178 139 190"/><path d="M161 190 Q170 178 179 190"/>
-      </g>
-      <ellipse cx="150" cy="215" rx="24" ry="17" fill="#fbe3b8"/>
-      <path d="M141 205 L159 205 L150 215 Z" fill="#7a3a0e" stroke="#7a3a0e" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M150 215 L150 220 M150 220 Q142 228 136 222 M150 220 Q158 228 164 222" fill="none" stroke="#7a3a0e" stroke-width="3" stroke-linecap="round"/>
-    </g>
-  </svg>
-  <div id="msg">¡Te quiero mucho! ❤️</div>
+
+<h1>Simba</h1>
+<div id="wrap"><canvas id="c" width="288" height="348" aria-label="Leoncito en pixel art"></canvas></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row">
   <button id="btn">¡Haz un corazón!</button>
+  <button id="yoMas" hidden>Yo más 💖</button>
+</div>
+
 <script>
-  const btn = document.getElementById('btn');
-  let timer;
-  btn.addEventListener('click', () => {
-    const on = document.body.classList.toggle('love');
-    btn.textContent = on ? 'Otra vez' : '¡Haz un corazón!';
-    clearInterval(timer);
-    if (on) {
-      for (let i = 0; i < 12; i++) setTimeout(spawn, i * 80);
-      timer = setInterval(spawn, 300);
+const W = 48, H = 58, S = 6;
+const C = { out:'#3a1a06', mane:'#a84d17', maneL:'#c8692a', fur:'#f0a945', light:'#ffe2b0',
+  pink:'#ff4f7b', pink2:'#ff8fab', eye:'#24110a', white:'#ffffff', nose:'#6b2e10', cheek:'#ff8f80', ear:'#f7a8a0' };
+const ctx = document.getElementById('c').getContext('2d');
+let love = false, pulse = false;
+
+function heartIn(x, y, s, cy) {
+  const X = (x + .5 - 24) / s, Y = -(y + .5 - cy) / s, a = X*X + Y*Y - 1;
+  return a*a*a - X*X*Y*Y*Y <= 0;
+}
+function ell(x, y, cx, cy, rx, ry) {
+  const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry;
+  return dx*dx + dy*dy <= 1;
+}
+function build() {
+  const g = Array.from({length:H}, () => Array(W).fill(null));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = null;
+    if (love) {
+      if (heartIn(x, y, 15, 28)) c = pulse ? C.pink : C.pink2;
+      else if (heartIn(x, y, 20, 28)) c = C.fur;
     }
-  });
-  function spawn() {
-    const h = document.createElement('div');
-    h.className = 'float';
-    h.textContent = ['❤️','💖','💕','💗'][Math.floor(Math.random()*4)];
-    h.style.left = Math.random() * 95 + 'vw';
-    h.style.fontSize = 18 + Math.random() * 26 + 'px';
-    h.style.animationDuration = 3 + Math.random() * 3 + 's';
-    document.body.appendChild(h);
-    setTimeout(() => h.remove(), 6500);
+    if (ell(x, y, 24, 48, 12, 9)) c = C.fur;
+    if (ell(x, y, 24, 50, 6, 6)) c = C.light;
+    if (!love && (ell(x, y, 12, 49, 3.5, 6) || ell(x, y, 36, 49, 3.5, 6))) c = C.fur;
+    const dx = x + .5 - 24, dy = y + .5 - 28, r = Math.hypot(dx, dy), t = Math.atan2(dy, dx);
+    const R = 13 + 1.8 * Math.cos(8 * t);
+    if (r <= R) c = r > R - 1 ? C.out : r > 11 ? C.mane : C.maneL;
+    if (ell(x, y, 16, 18, 3.3, 3.3) || ell(x, y, 32, 18, 3.3, 3.3)) c = C.fur;
+    if (ell(x, y, 16, 18, 1.7, 1.7) || ell(x, y, 32, 18, 1.7, 1.7)) c = C.ear;
+    if (ell(x, y, 24, 29, 9.5, 9)) c = C.fur;
+    if (ell(x, y, 24, 33.5, 4.6, 3.2)) c = C.light;
+    if (ell(x, y, 17.5, 32, 1.6, 1) || ell(x, y, 30.5, 32, 1.6, 1)) c = C.cheek;
+    g[y][x] = c;
   }
+  const set = (pts, c) => pts.forEach(([x, y]) => g[y][x] = c);
+  if (love) {
+    set([[18,28],[19,27],[20,27],[21,28],[26,28],[27,27],[28,27],[29,28]], C.eye);
+  } else {
+    set([[19,26],[20,26],[19,27],[20,27],[19,28],[20,28],[27,26],[28,26],[27,27],[28,27],[27,28],[28,28]], C.eye);
+    set([[20,26],[28,26]], C.white);
+  }
+  set([[22,31],[23,31],[24,31],[25,31],[23,32],[24,32]], C.nose);
+  set([[23,33],[24,33],[22,34],[25,34],[21,33],[26,33]], C.nose);
+  // contorno
+  const o = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g[y][x]) continue;
+    if ([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => g[y+b]?.[x+a])) o[y][x] = C.out;
+  }
+  return o;
+}
+function draw() {
+  ctx.clearRect(0, 0, W*S, H*S);
+  build().forEach((row, y) => row.forEach((c, x) => { if (c) { ctx.fillStyle = c; ctx.fillRect(x*S, y*S, S, S); } }));
+}
+draw();
+setInterval(() => { if (love) { pulse = !pulse; draw(); } }, 450);
+
+// corazón pixel pequeño para la lluvia
+const hc = document.createElement('canvas'); hc.width = 7; hc.height = 6;
+const hx = hc.getContext('2d');
+['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'].forEach((r, y) =>
+  [...r].forEach((ch, x) => { if (ch === 'X') { hx.fillStyle = '#ff4f7b'; hx.fillRect(x, y, 1, 1); } }));
+const heartURL = hc.toDataURL();
+function spawn() {
+  const h = document.createElement('img');
+  h.src = heartURL; h.alt = ''; h.className = 'float';
+  h.style.left = Math.random() * 94 + 'vw';
+  h.style.width = 16 + Math.floor(Math.random() * 4) * 8 + 'px';
+  h.style.animationDuration = 3 + Math.random() * 3 + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 6500);
+}
+function burst(n) { for (let i = 0; i < n; i++) setTimeout(spawn, i * 60); }
+
+const btn = document.getElementById('btn'), yoMas = document.getElementById('yoMas'), msg = document.getElementById('msg');
+let rain;
+btn.addEventListener('click', () => {
+  love = !love; pulse = true; draw();
+  clearInterval(rain);
+  if (love) {
+    msg.textContent = '¡Te quiero mucho! ❤';
+    btn.textContent = 'Bajar brazos';
+    yoMas.hidden = false;
+    burst(12);
+    rain = setInterval(spawn, 400);
+  } else {
+    msg.textContent = '';
+    btn.textContent = '¡Haz un corazón!';
+    yoMas.hidden = true;
+  }
+});
+yoMas.addEventListener('click', () => {
+  msg.textContent = '¡Yo más! 💖💖💖';
+  burst(40);
+});
 </script>
 </body>
 </html>
