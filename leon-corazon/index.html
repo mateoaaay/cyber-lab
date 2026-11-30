@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>León Corazón</title>
+<style>
+  :root { --bg1:#fff4e0; --bg2:#ffd6a5; --text:#5a2e0e; --btn:#e2553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg1:#2b1a10; --bg2:#4a2a14; --text:#ffe6c7; --btn:#ff6b52; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2));
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text);
+    overflow:hidden; padding:16px;
+  }
+  h1 { margin:0 0 8px; font-size: clamp(1.4rem, 5vw, 2.2rem); }
+  #msg { height:1.6em; font-size:1.3rem; font-weight:700; opacity:0; transition:opacity .5s; }
+  body.love #msg { opacity:1; }
+  svg { width:min(320px, 80vw); height:auto; }
+  button {
+    margin-top:12px; font-size:1.2rem; font-weight:700; padding:14px 32px; border:0; border-radius:999px;
+    background:var(--btn); color:#fff; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.2);
+    transition: transform .1s;
+  }
+  button:active { transform: translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.2); }
+  #armsHeart, #bigHeart { opacity:0; transform-origin:150px 200px; transform: scale(.6); transition: opacity .35s, transform .45s cubic-bezier(.3,1.6,.5,1); }
+  #armsDown { transition: opacity .25s; }
+  body.love #armsHeart { opacity:1; transform:scale(1); }
+  body.love #armsDown { opacity:0; }
+  body.love #bigHeart { opacity:1; transform:scale(1); animation: beat 1s ease-in-out .5s infinite; }
+  @keyframes beat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  #lion { animation: bob 2.5s ease-in-out infinite; transform-origin:150px 330px; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .eye-happy { display:none; }
+  body.love .eye-open { display:none; }
+  body.love .eye-happy { display:inline; }
+  .float {
+    position:fixed; bottom:-40px; font-size:28px; pointer-events:none;
+    animation: rise linear forwards;
+  }
+  @keyframes rise { to { transform: translateY(-110vh) rotate(25deg); opacity:0; } }
+</style>
+</head>
+<body>
+  <h1>Leoncito</h1>
+  <svg viewBox="0 0 300 360" aria-label="Un cachorro de león">
+    <g id="lion">
+      <!-- corazón grande detrás -->
+      <path id="bigHeart" d="M150 105 C 120 60, 60 70, 62 125 C 64 170, 120 200, 150 225 C 180 200, 236 170, 238 125 C 240 70, 180 60, 150 105 Z" fill="#ff7a8a" opacity=".5"/>
+      <!-- brazos formando corazón -->
+      <g id="armsHeart" fill="none" stroke-linecap="round">
+        <path d="M108 255 C 40 205, 30 95, 80 55 C 110 32, 140 45, 148 78" stroke="#8a4a14" stroke-width="28"/>
+        <path d="M192 255 C 260 205, 270 95, 220 55 C 190 32, 160 45, 152 78" stroke="#8a4a14" stroke-width="28"/>
+        <path d="M108 255 C 40 205, 30 95, 80 55 C 110 32, 140 45, 148 78" stroke="#e8a64f" stroke-width="22"/>
+        <path d="M192 255 C 260 205, 270 95, 220 55 C 190 32, 160 45, 152 78" stroke="#e8a64f" stroke-width="22"/>
+        <circle cx="139" cy="80" r="14" fill="#f6c27a" stroke="#8a4a14" stroke-width="3"/>
+        <circle cx="161" cy="80" r="14" fill="#f6c27a" stroke="#8a4a14" stroke-width="3"/>
+      </g>
+      <!-- cuerpo -->
+      <ellipse cx="150" cy="292" rx="62" ry="55" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
+      <ellipse cx="150" cy="300" rx="34" ry="36" fill="#fbe3b8"/>
+      <!-- brazos abajo -->
+      <g id="armsDown" fill="none" stroke-linecap="round">
+        <path d="M100 262 C 88 285, 92 305, 106 318" stroke="#8a4a14" stroke-width="28"/>
+        <path d="M200 262 C 212 285, 208 305, 194 318" stroke="#8a4a14" stroke-width="28"/>
+        <path d="M100 262 C 88 285, 92 305, 106 318" stroke="#e8a64f" stroke-width="22"/>
+        <path d="M200 262 C 212 285, 208 305, 194 318" stroke="#e8a64f" stroke-width="22"/>
+      </g>
+      <!-- melena -->
+      <g fill="#b85c1e" stroke="#7a3a0e" stroke-width="3">
+        <circle cx="150" cy="190" r="74"/>
+      </g>
+      <g fill="#c96a26">
+        <circle cx="150" cy="118" r="20"/><circle cx="200" cy="138" r="20"/><circle cx="222" cy="190" r="20"/>
+        <circle cx="200" cy="242" r="20"/><circle cx="150" cy="262" r="20"/><circle cx="100" cy="242" r="20"/>
+        <circle cx="78" cy="190" r="20"/><circle cx="100" cy="138" r="20"/>
+      </g>
+      <!-- orejas -->
+      <circle cx="110" cy="142" r="16" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
+      <circle cx="190" cy="142" r="16" fill="#e8a64f" stroke="#8a4a14" stroke-width="3"/>
+      <circle cx="110" cy="142" r="8" fill="#f7b7a3"/>
+      <circle cx="190" cy="142" r="8" fill="#f7b7a3"/>
+      <!-- cara -->
+      <circle cx="150" cy="195" r="56" fill="#f2b866" stroke="#8a4a14" stroke-width="3"/>
+      <ellipse cx="120" cy="212" rx="11" ry="7" fill="#ff9a9a" opacity=".6"/>
+      <ellipse cx="180" cy="212" rx="11" ry="7" fill="#ff9a9a" opacity=".6"/>
+      <g class="eye-open">
+        <ellipse cx="130" cy="188" rx="8" ry="10" fill="#3a1c08"/>
+        <ellipse cx="170" cy="188" rx="8" ry="10" fill="#3a1c08"/>
+        <circle cx="133" cy="184" r="3" fill="#fff"/><circle cx="173" cy="184" r="3" fill="#fff"/>
+      </g>
+      <g class="eye-happy" fill="none" stroke="#3a1c08" stroke-width="4" stroke-linecap="round">
+        <path d="M121 190 Q130 178 139 190"/><path d="M161 190 Q170 178 179 190"/>
+      </g>
+      <ellipse cx="150" cy="215" rx="24" ry="17" fill="#fbe3b8"/>
+      <path d="M141 205 L159 205 L150 215 Z" fill="#7a3a0e" stroke="#7a3a0e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M150 215 L150 220 M150 220 Q142 228 136 222 M150 220 Q158 228 164 222" fill="none" stroke="#7a3a0e" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div id="msg">¡Te quiero mucho! ❤️</div>
+  <button id="btn">¡Haz un corazón!</button>
+<script>
+  const btn = document.getElementById('btn');
+  let timer;
+  btn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('love');
+    btn.textContent = on ? 'Otra vez' : '¡Haz un corazón!';
+    clearInterval(timer);
+    if (on) {
+      for (let i = 0; i < 12; i++) setTimeout(spawn, i * 80);
+      timer = setInterval(spawn, 300);
+    }
+  });
+  function spawn() {
+    const h = document.createElement('div');
+    h.className = 'float';
+    h.textContent = ['❤️','💖','💕','💗'][Math.floor(Math.random()*4)];
+    h.style.left = Math.random() * 95 + 'vw';
+    h.style.fontSize = 18 + Math.random() * 26 + 'px';
+    h.style.animationDuration = 3 + Math.random() * 3 + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+</script>
+</body>
+</html>
